@@ -1,16 +1,15 @@
 #include "Song.h"
 
+#include <stdexcept>
 #include <utility>
 
 Song::Song(int id, std::string title, std::string author, int durationSeconds,
-           std::string performer)
+           bool explicitContent)
     : MusicWork(id, std::move(title), std::move(author), durationSeconds),
-      performer_(std::move(performer)) {
-    validateText(performer_, "Исполнитель");
-}
+      explicitContent_(explicitContent) {}
 
-const std::string& Song::getPerformer() const noexcept {
-    return performer_;
+bool Song::hasExplicitContent() const noexcept {
+    return explicitContent_;
 }
 
 std::string Song::getType() const {
@@ -18,5 +17,18 @@ std::string Song::getType() const {
 }
 
 std::string Song::getAdditionalInfo() const {
-    return "Исполнитель: " + performer_;
+    if (explicitContent_) {
+        return "Нецензурная лексика: да";
+    }
+    return "Нецензурная лексика: нет";
+}
+
+void Song::updateAdditionalInfo(std::string value) {
+    if (value == "да" || value == "Да") {
+        explicitContent_ = true;
+    } else if (value == "нет" || value == "Нет") {
+        explicitContent_ = false;
+    } else {
+        throw std::invalid_argument("Введите 'да' или 'нет'");
+    }
 }

@@ -6,6 +6,7 @@
 #include <iostream>
 #include <limits>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 // Читает целое число и не завершает программу при ошибочном вводе.
@@ -57,9 +58,15 @@ void addSong(Catalog& catalog) {
     const std::string title = readText("Название: ");
     const std::string author = readText("Автор: ");
     const int duration = readNumber("Продолжительность в секундах: ");
-    const std::string performer = readText("Исполнитель: ");
+    const std::string explicitContent = readText("Нецензурная лексика (да/нет): ");
+    if (explicitContent != "да" && explicitContent != "Да" &&
+        explicitContent != "нет" && explicitContent != "Нет") {
+        throw std::invalid_argument("Введите 'да' или 'нет'");
+    }
 
-    catalog.add(std::make_unique<Song>(id, title, author, duration, performer));
+    const bool hasExplicitContent = explicitContent == "да" || explicitContent == "Да";
+    catalog.add(std::make_unique<Song>(
+        id, title, author, duration, hasExplicitContent));
     std::cout << "Песня добавлена.\n";
 }
 
@@ -86,12 +93,49 @@ void findWork(const Catalog& catalog) {
     }
 }
 
+void editWork(Catalog& catalog) {
+    const int id = readNumber("Введите ID произведения: ");
+    MusicWork* work = catalog.findById(id);
+
+    if (work == nullptr) {
+        std::cout << "Произведение не найдено.\n";
+        return;
+    }
+
+    std::cout << "Введите новые данные.\n";
+    const std::string title = readText("Название: ");
+    const std::string author = readText("Автор: ");
+    const int duration = readNumber("Продолжительность в секундах: ");
+    std::string additionalInfo;
+    if (work->getType() == "Песня") {
+        additionalInfo = readText("Нецензурная лексика (да/нет): ");
+    } else {
+        additionalInfo = readText("Основной инструмент: ");
+    }
+
+    work->update(title, author, duration);
+    work->updateAdditionalInfo(additionalInfo);
+    std::cout << "Данные изменены.\n";
+}
+
+void removeWork(Catalog& catalog) {
+    const int id = readNumber("Введите ID произведения: ");
+
+    if (catalog.removeById(id)) {
+        std::cout << "Произведение удалено.\n";
+    } else {
+        std::cout << "Произведение не найдено.\n";
+    }
+}
+
 void printMenu() {
     std::cout << "\nГЛУХАРЬ — каталог музыкальных произведений\n";
     std::cout << "1. Добавить песню\n";
     std::cout << "2. Добавить инструментальную композицию\n";
     std::cout << "3. Показать каталог\n";
     std::cout << "4. Найти произведение по ID\n";
+    std::cout << "5. Изменить произведение\n";
+    std::cout << "6. Удалить произведение\n";
     std::cout << "0. Выход\n";
 }
 
@@ -111,6 +155,10 @@ int main() {
                 showCatalog(catalog);
             } else if (command == 4) {
                 findWork(catalog);
+            } else if (command == 5) {
+                editWork(catalog);
+            } else if (command == 6) {
+                removeWork(catalog);
             } else if (command == 0) {
                 std::cout << "До свидания!\n";
                 break;

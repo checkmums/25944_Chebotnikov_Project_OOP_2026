@@ -11,6 +11,7 @@ public:
     const std::string& getInstrument() const noexcept;
     std::string getType() const override;
     std::string getAdditionalInfo() const override;
+    void updateAdditionalInfo(std::string value) override;
 
 private:
     std::string instrument_;

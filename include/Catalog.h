@@ -10,7 +10,9 @@
 class Catalog {
 public:
     void add(std::unique_ptr<MusicWork> work);
+    MusicWork* findById(int id) noexcept;
     const MusicWork* findById(int id) const noexcept;
+    bool removeById(int id);
     const std::vector<std::unique_ptr<MusicWork>>& getWorks() const noexcept;
     std::size_t size() const noexcept;
 

@@ -6,14 +6,15 @@
 class Song : public MusicWork {
 public:
     Song(int id, std::string title, std::string author, int durationSeconds,
-         std::string performer);
+         bool explicitContent);
 
-    const std::string& getPerformer() const noexcept;
+    bool hasExplicitContent() const noexcept;
     std::string getType() const override;
     std::string getAdditionalInfo() const override;
+    void updateAdditionalInfo(std::string value) override;
 
 private:
-    std::string performer_;
+    bool explicitContent_;
 };
 
 #endif

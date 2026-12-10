@@ -20,3 +20,8 @@ std::string InstrumentalWork::getType() const {
 std::string InstrumentalWork::getAdditionalInfo() const {
     return "Основной инструмент: " + instrument_;
 }
+
+void InstrumentalWork::updateAdditionalInfo(std::string value) {
+    validateText(value, "Инструмент");
+    instrument_ = std::move(value);
+}

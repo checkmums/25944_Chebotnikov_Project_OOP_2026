@@ -13,6 +13,15 @@ void Catalog::add(std::unique_ptr<MusicWork> work) {
     works_.push_back(std::move(work));
 }
 
+MusicWork* Catalog::findById(int id) noexcept {
+    for (const auto& work : works_) {
+        if (work->getId() == id) {
+            return work.get();
+        }
+    }
+    return nullptr;
+}
+
 const MusicWork* Catalog::findById(int id) const noexcept {
     for (const auto& work : works_) {
         if (work->getId() == id) {
@@ -20,6 +29,16 @@ const MusicWork* Catalog::findById(int id) const noexcept {
         }
     }
     return nullptr;
+}
+
+bool Catalog::removeById(int id) {
+    for (auto position = works_.begin(); position != works_.end(); ++position) {
+        if ((*position)->getId() == id) {
+            works_.erase(position);
+            return true;
+        }
+    }
+    return false;
 }
 
 const std::vector<std::unique_ptr<MusicWork>>& Catalog::getWorks() const noexcept {

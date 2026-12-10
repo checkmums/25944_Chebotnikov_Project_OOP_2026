@@ -17,7 +17,7 @@ TEST(CatalogTest, StartsEmpty) {
 
 TEST(CatalogTest, StoresDifferentTypesInInsertionOrder) {
     Catalog catalog;
-    catalog.add(std::make_unique<Song>(2, "Song", "Author", 60, "Performer"));
+    catalog.add(std::make_unique<Song>(2, "Song", "Author", 60, false));
     catalog.add(std::make_unique<InstrumentalWork>(1, "Melody", "Author", 90, "Guitar"));
 
     ASSERT_EQ(catalog.size(), 2u);
@@ -29,8 +29,8 @@ TEST(CatalogTest, StoresDifferentTypesInInsertionOrder) {
 
 TEST(CatalogTest, FindsFirstAndLastWorks) {
     Catalog catalog;
-    catalog.add(std::make_unique<Song>(1, "First", "Author", 60, "Performer"));
-    catalog.add(std::make_unique<Song>(2, "Last", "Author", 90, "Performer"));
+    catalog.add(std::make_unique<Song>(1, "First", "Author", 60, false));
+    catalog.add(std::make_unique<Song>(2, "Last", "Author", 90, false));
 
     ASSERT_NE(catalog.findById(1), nullptr);
     ASSERT_NE(catalog.findById(2), nullptr);
@@ -40,7 +40,7 @@ TEST(CatalogTest, FindsFirstAndLastWorks) {
 
 TEST(CatalogTest, ReturnsNullForMissingOrInvalidId) {
     Catalog catalog;
-    catalog.add(std::make_unique<Song>(1, "Track", "Author", 60, "Performer"));
+    catalog.add(std::make_unique<Song>(1, "Track", "Author", 60, false));
     EXPECT_EQ(catalog.findById(99), nullptr);
     EXPECT_EQ(catalog.findById(0), nullptr);
     EXPECT_EQ(catalog.findById(-1), nullptr);
@@ -48,7 +48,7 @@ TEST(CatalogTest, ReturnsNullForMissingOrInvalidId) {
 
 TEST(CatalogTest, RejectsNullWithoutChangingCatalog) {
     Catalog catalog;
-    catalog.add(std::make_unique<Song>(1, "Track", "Author", 60, "Performer"));
+    catalog.add(std::make_unique<Song>(1, "Track", "Author", 60, false));
     EXPECT_THROW(catalog.add(nullptr), std::invalid_argument);
     EXPECT_EQ(catalog.size(), 1u);
     ASSERT_NE(catalog.findById(1), nullptr);
@@ -57,7 +57,7 @@ TEST(CatalogTest, RejectsNullWithoutChangingCatalog) {
 
 TEST(CatalogTest, RejectsDuplicateIdAcrossDifferentTypes) {
     Catalog catalog;
-    catalog.add(std::make_unique<Song>(1, "Original", "Author", 60, "Performer"));
+    catalog.add(std::make_unique<Song>(1, "Original", "Author", 60, false));
     EXPECT_THROW(catalog.add(std::make_unique<InstrumentalWork>(
                      1, "Duplicate", "Author", 90, "Guitar")), std::invalid_argument);
     EXPECT_EQ(catalog.size(), 1u);
@@ -68,19 +68,19 @@ TEST(CatalogTest, RejectsDuplicateIdAcrossDifferentTypes) {
 
 TEST(CatalogTest, AllowsSameTitleWithDifferentIds) {
     Catalog catalog;
-    catalog.add(std::make_unique<Song>(1, "Track", "Author", 60, "Performer"));
-    catalog.add(std::make_unique<Song>(2, "Track", "Author", 60, "Performer"));
+    catalog.add(std::make_unique<Song>(1, "Track", "Author", 60, false));
+    catalog.add(std::make_unique<Song>(2, "Track", "Author", 60, false));
     EXPECT_EQ(catalog.size(), 2u);
 }
 
 TEST(CatalogTest, OwnsAddedObjectAndKeepsItsAddressWhileGrowing) {
     Catalog catalog;
-    auto song = std::make_unique<Song>(1, "First", "Author", 60, "Performer");
+    auto song = std::make_unique<Song>(1, "First", "Author", 60, false);
     const MusicWork* first = song.get();
     catalog.add(std::move(song));
     EXPECT_EQ(song, nullptr);
     for (int id = 2; id <= 100; ++id) {
-        catalog.add(std::make_unique<Song>(id, "Track", "Author", 60, "Performer"));
+        catalog.add(std::make_unique<Song>(id, "Track", "Author", 60, false));
     }
     EXPECT_EQ(catalog.findById(1), first);
     EXPECT_EQ(first->getTitle(), "First");
@@ -95,6 +95,7 @@ public:
     ~TrackedWork() override { destroyed_ = true; }
     std::string getType() const override { return "Test"; }
     std::string getAdditionalInfo() const override { return ""; }
+    void updateAdditionalInfo(std::string) override {}
 
 private:
     bool& destroyed_;
@@ -109,4 +110,23 @@ TEST(CatalogTest, CallsDerivedDestructorWhenCatalogIsDestroyed) {
         EXPECT_FALSE(destroyed);
     }
     EXPECT_TRUE(destroyed);
+}
+
+TEST(CatalogTest, RemovesWorkById) {
+    Catalog catalog;
+    catalog.add(std::make_unique<Song>(1, "First", "Author", 60, false));
+    catalog.add(std::make_unique<Song>(2, "Second", "Author", 90, false));
+
+    EXPECT_TRUE(catalog.removeById(1));
+    EXPECT_EQ(catalog.size(), 1u);
+    EXPECT_EQ(catalog.findById(1), nullptr);
+    ASSERT_NE(catalog.findById(2), nullptr);
+}
+
+TEST(CatalogTest, ReturnsFalseWhenRemovingMissingWork) {
+    Catalog catalog;
+    catalog.add(std::make_unique<Song>(1, "Track", "Author", 60, false));
+
+    EXPECT_FALSE(catalog.removeById(99));
+    EXPECT_EQ(catalog.size(), 1u);
 }

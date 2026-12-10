@@ -13,9 +13,11 @@ public:
     const std::string& getAuthor() const noexcept;
     int getDurationSeconds() const noexcept;
     std::string getFormattedDuration() const;
+    void update(std::string title, std::string author, int durationSeconds);
 
     virtual std::string getType() const = 0;
     virtual std::string getAdditionalInfo() const = 0;
+    virtual void updateAdditionalInfo(std::string value) = 0;
 
 protected:
     static void validateText(const std::string& value, const std::string& fieldName);
