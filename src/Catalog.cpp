@@ -1,5 +1,8 @@
 #include "Catalog.h"
 
+#include "TextUtils.h"
+
+#include <algorithm>
 #include <stdexcept>
 #include <utility>
 
@@ -39,6 +42,38 @@ bool Catalog::removeById(int id) {
         }
     }
     return false;
+}
+
+std::vector<const MusicWork*> Catalog::findByTitle(const std::string& query) const {
+    std::vector<const MusicWork*> result;
+
+    for (const auto& work : works_) {
+        if (containsText(work->getTitle(), query)) {
+            result.push_back(work.get());
+        }
+    }
+    return result;
+}
+
+std::vector<const MusicWork*> Catalog::findByPerformer(
+    const std::string& query) const {
+    std::vector<const MusicWork*> result;
+
+    for (const auto& work : works_) {
+        const Performer* performer = findPerformerById(work->getPerformerId());
+        if (performer != nullptr && containsText(performer->getName(), query)) {
+            result.push_back(work.get());
+        }
+    }
+    return result;
+}
+
+void Catalog::sort(const SortStrategy& strategy) {
+    std::sort(works_.begin(), works_.end(),
+              [&strategy](const std::unique_ptr<MusicWork>& first,
+                          const std::unique_ptr<MusicWork>& second) {
+                  return strategy.comesBefore(*first, *second);
+              });
 }
 
 const std::vector<std::unique_ptr<MusicWork>>& Catalog::getWorks() const noexcept {

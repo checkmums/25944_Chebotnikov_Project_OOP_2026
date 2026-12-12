@@ -210,6 +210,47 @@ void showPerformersAndAlbums(const Catalog& catalog) {
     }
 }
 
+void printSearchResults(const std::vector<const MusicWork*>& works,
+                        const Catalog& catalog) {
+    if (works.empty()) {
+        std::cout << "Ничего не найдено.\n";
+        return;
+    }
+
+    std::cout << "Найдено произведений: " << works.size() << "\n";
+    for (const MusicWork* work : works) {
+        printWork(*work, catalog);
+    }
+}
+
+void searchByTitle(const Catalog& catalog) {
+    const std::string query = readText("Введите часть названия: ");
+    if (query.empty()) {
+        throw std::invalid_argument("Строка поиска не должна быть пустой");
+    }
+    printSearchResults(catalog.findByTitle(query), catalog);
+}
+
+void searchByPerformer(const Catalog& catalog) {
+    const std::string query = readText("Введите имя исполнителя: ");
+    if (query.empty()) {
+        throw std::invalid_argument("Строка поиска не должна быть пустой");
+    }
+    printSearchResults(catalog.findByPerformer(query), catalog);
+}
+
+void sortByTitle(Catalog& catalog) {
+    const SortByTitle strategy;
+    catalog.sort(strategy);
+    std::cout << "Каталог отсортирован по названию.\n";
+}
+
+void sortByDuration(Catalog& catalog) {
+    const SortByDuration strategy;
+    catalog.sort(strategy);
+    std::cout << "Каталог отсортирован по продолжительности.\n";
+}
+
 void printMenu() {
     std::cout << "\nГЛУХАРЬ — каталог музыкальных произведений\n";
     std::cout << "1. Добавить песню\n";
@@ -221,6 +262,10 @@ void printMenu() {
     std::cout << "7. Добавить исполнителя\n";
     std::cout << "8. Добавить альбом\n";
     std::cout << "9. Показать исполнителей и альбомы\n";
+    std::cout << "10. Найти произведения по названию\n";
+    std::cout << "11. Найти произведения по исполнителю\n";
+    std::cout << "12. Сортировать по названию\n";
+    std::cout << "13. Сортировать по продолжительности\n";
     std::cout << "0. Выход\n";
 }
 
@@ -250,6 +295,14 @@ int main() {
                 addAlbum(catalog);
             } else if (command == 9) {
                 showPerformersAndAlbums(catalog);
+            } else if (command == 10) {
+                searchByTitle(catalog);
+            } else if (command == 11) {
+                searchByPerformer(catalog);
+            } else if (command == 12) {
+                sortByTitle(catalog);
+            } else if (command == 13) {
+                sortByDuration(catalog);
             } else if (command == 0) {
                 std::cout << "До свидания!\n";
                 break;

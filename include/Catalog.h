@@ -4,9 +4,11 @@
 #include "Album.h"
 #include "MusicWork.h"
 #include "Performer.h"
+#include "SortStrategy.h"
 
 #include <cstddef>
 #include <memory>
+#include <string>
 #include <vector>
 
 class Catalog {
@@ -15,6 +17,9 @@ public:
     MusicWork* findById(int id) noexcept;
     const MusicWork* findById(int id) const noexcept;
     bool removeById(int id);
+    std::vector<const MusicWork*> findByTitle(const std::string& query) const;
+    std::vector<const MusicWork*> findByPerformer(const std::string& query) const;
+    void sort(const SortStrategy& strategy);
     const std::vector<std::unique_ptr<MusicWork>>& getWorks() const noexcept;
     std::size_t size() const noexcept;
 
