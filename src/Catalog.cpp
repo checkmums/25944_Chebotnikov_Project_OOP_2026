@@ -48,3 +48,46 @@ const std::vector<std::unique_ptr<MusicWork>>& Catalog::getWorks() const noexcep
 std::size_t Catalog::size() const noexcept {
     return works_.size();
 }
+
+void Catalog::addPerformer(Performer performer) {
+    if (findPerformerById(performer.getId()) != nullptr) {
+        throw std::invalid_argument("Исполнитель с таким ID уже существует");
+    }
+    performers_.push_back(std::move(performer));
+}
+
+const Performer* Catalog::findPerformerById(int id) const noexcept {
+    for (const Performer& performer : performers_) {
+        if (performer.getId() == id) {
+            return &performer;
+        }
+    }
+    return nullptr;
+}
+
+const std::vector<Performer>& Catalog::getPerformers() const noexcept {
+    return performers_;
+}
+
+void Catalog::addAlbum(Album album) {
+    if (findAlbumById(album.getId()) != nullptr) {
+        throw std::invalid_argument("Альбом с таким ID уже существует");
+    }
+    if (findPerformerById(album.getPerformerId()) == nullptr) {
+        throw std::invalid_argument("Исполнитель для альбома не найден");
+    }
+    albums_.push_back(std::move(album));
+}
+
+const Album* Catalog::findAlbumById(int id) const noexcept {
+    for (const Album& album : albums_) {
+        if (album.getId() == id) {
+            return &album;
+        }
+    }
+    return nullptr;
+}
+
+const std::vector<Album>& Catalog::getAlbums() const noexcept {
+    return albums_;
+}

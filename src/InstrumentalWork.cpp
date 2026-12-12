@@ -3,8 +3,10 @@
 #include <utility>
 
 InstrumentalWork::InstrumentalWork(int id, std::string title, std::string author,
-                                 int durationSeconds, std::string instrument)
-    : MusicWork(id, std::move(title), std::move(author), durationSeconds),
+                                 int durationSeconds, std::string instrument,
+                                 int performerId, int albumId)
+    : MusicWork(id, std::move(title), std::move(author), durationSeconds,
+                performerId, albumId),
       instrument_(std::move(instrument)) {
     validateText(instrument_, "Инструмент");
 }

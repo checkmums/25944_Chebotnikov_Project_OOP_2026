@@ -6,6 +6,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(glukhar_core
+    src/Performer.cpp
+    src/Album.cpp
     src/MusicWork.cpp
     src/Song.cpp
     src/InstrumentalWork.cpp

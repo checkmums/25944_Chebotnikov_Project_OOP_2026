@@ -8,6 +8,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 // Читает целое число и не завершает программу при ошибочном вводе.
 int readNumber(const std::string& message) {
@@ -33,9 +34,46 @@ std::string readText(const std::string& message) {
     return text;
 }
 
-void printWork(const MusicWork& work) {
+std::pair<int, int> readReleaseInfo(const Catalog& catalog) {
+    const int performerId = readNumber("ID исполнителя: ");
+    if (catalog.findPerformerById(performerId) == nullptr) {
+        throw std::invalid_argument("Исполнитель не найден. Сначала добавьте его");
+    }
+
+    const int albumId = readNumber("ID альбома (0 — без альбома): ");
+    if (albumId != 0) {
+        const Album* album = catalog.findAlbumById(albumId);
+        if (album == nullptr) {
+            throw std::invalid_argument("Альбом не найден. Сначала добавьте его");
+        }
+        if (album->getPerformerId() != performerId) {
+            throw std::invalid_argument("Альбом принадлежит другому исполнителю");
+        }
+    }
+
+    return {performerId, albumId};
+}
+
+void printWork(const MusicWork& work, const Catalog& catalog) {
     std::cout << "\n[" << work.getId() << "] " << work.getTitle() << '\n';
     std::cout << "Автор: " << work.getAuthor() << '\n';
+
+    const Performer* performer = catalog.findPerformerById(work.getPerformerId());
+    std::cout << "Исполнитель: ";
+    if (performer == nullptr) {
+        std::cout << "не указан\n";
+    } else {
+        std::cout << performer->getName() << '\n';
+    }
+
+    std::cout << "Альбом: ";
+    if (work.getAlbumId() == 0) {
+        std::cout << "без альбома\n";
+    } else {
+        const Album* album = catalog.findAlbumById(work.getAlbumId());
+        std::cout << (album == nullptr ? "не найден" : album->getTitle()) << '\n';
+    }
+
     std::cout << "Тип: " << work.getType() << '\n';
     std::cout << "Продолжительность: " << work.getFormattedDuration() << '\n';
     std::cout << work.getAdditionalInfo() << "\n";
@@ -49,7 +87,7 @@ void showCatalog(const Catalog& catalog) {
 
     std::cout << "\nМузыкальных произведений: " << catalog.size() << "\n";
     for (const auto& work : catalog.getWorks()) {
-        printWork(*work);
+        printWork(*work, catalog);
     }
 }
 
@@ -58,6 +96,7 @@ void addSong(Catalog& catalog) {
     const std::string title = readText("Название: ");
     const std::string author = readText("Автор: ");
     const int duration = readNumber("Продолжительность в секундах: ");
+    const auto [performerId, albumId] = readReleaseInfo(catalog);
     const std::string explicitContent = readText("Нецензурная лексика (да/нет): ");
     if (explicitContent != "да" && explicitContent != "Да" &&
         explicitContent != "нет" && explicitContent != "Нет") {
@@ -66,7 +105,7 @@ void addSong(Catalog& catalog) {
 
     const bool hasExplicitContent = explicitContent == "да" || explicitContent == "Да";
     catalog.add(std::make_unique<Song>(
-        id, title, author, duration, hasExplicitContent));
+        id, title, author, duration, hasExplicitContent, performerId, albumId));
     std::cout << "Песня добавлена.\n";
 }
 
@@ -75,10 +114,11 @@ void addInstrumentalWork(Catalog& catalog) {
     const std::string title = readText("Название: ");
     const std::string author = readText("Автор: ");
     const int duration = readNumber("Продолжительность в секундах: ");
+    const auto [performerId, albumId] = readReleaseInfo(catalog);
     const std::string instrument = readText("Основной инструмент: ");
 
     catalog.add(std::make_unique<InstrumentalWork>(
-        id, title, author, duration, instrument));
+        id, title, author, duration, instrument, performerId, albumId));
     std::cout << "Инструментальная композиция добавлена.\n";
 }
 
@@ -89,7 +129,7 @@ void findWork(const Catalog& catalog) {
     if (work == nullptr) {
         std::cout << "Произведение не найдено.\n";
     } else {
-        printWork(*work);
+        printWork(*work, catalog);
     }
 }
 
@@ -106,6 +146,7 @@ void editWork(Catalog& catalog) {
     const std::string title = readText("Название: ");
     const std::string author = readText("Автор: ");
     const int duration = readNumber("Продолжительность в секундах: ");
+    const auto [performerId, albumId] = readReleaseInfo(catalog);
     std::string additionalInfo;
     if (work->getType() == "Песня") {
         additionalInfo = readText("Нецензурная лексика (да/нет): ");
@@ -114,6 +155,7 @@ void editWork(Catalog& catalog) {
     }
 
     work->update(title, author, duration);
+    work->updateReleaseInfo(performerId, albumId);
     work->updateAdditionalInfo(additionalInfo);
     std::cout << "Данные изменены.\n";
 }
@@ -128,6 +170,46 @@ void removeWork(Catalog& catalog) {
     }
 }
 
+void addPerformer(Catalog& catalog) {
+    const int id = readNumber("ID исполнителя: ");
+    const std::string name = readText("Имя исполнителя: ");
+
+    catalog.addPerformer(Performer(id, name));
+    std::cout << "Исполнитель добавлен.\n";
+}
+
+void addAlbum(Catalog& catalog) {
+    const int id = readNumber("ID альбома: ");
+    const std::string title = readText("Название альбома: ");
+    const int performerId = readNumber("ID исполнителя альбома: ");
+
+    catalog.addAlbum(Album(id, title, performerId));
+    std::cout << "Альбом добавлен.\n";
+}
+
+void showPerformersAndAlbums(const Catalog& catalog) {
+    std::cout << "\nИсполнители:\n";
+    if (catalog.getPerformers().empty()) {
+        std::cout << "Список пуст.\n";
+    }
+    for (const Performer& performer : catalog.getPerformers()) {
+        std::cout << '[' << performer.getId() << "] " << performer.getName() << '\n';
+    }
+
+    std::cout << "\nАльбомы:\n";
+    if (catalog.getAlbums().empty()) {
+        std::cout << "Список пуст.\n";
+    }
+    for (const Album& album : catalog.getAlbums()) {
+        const Performer* performer = catalog.findPerformerById(album.getPerformerId());
+        std::cout << '[' << album.getId() << "] " << album.getTitle();
+        if (performer != nullptr) {
+            std::cout << " — " << performer->getName();
+        }
+        std::cout << '\n';
+    }
+}
+
 void printMenu() {
     std::cout << "\nГЛУХАРЬ — каталог музыкальных произведений\n";
     std::cout << "1. Добавить песню\n";
@@ -136,6 +218,9 @@ void printMenu() {
     std::cout << "4. Найти произведение по ID\n";
     std::cout << "5. Изменить произведение\n";
     std::cout << "6. Удалить произведение\n";
+    std::cout << "7. Добавить исполнителя\n";
+    std::cout << "8. Добавить альбом\n";
+    std::cout << "9. Показать исполнителей и альбомы\n";
     std::cout << "0. Выход\n";
 }
 
@@ -159,6 +244,12 @@ int main() {
                 editWork(catalog);
             } else if (command == 6) {
                 removeWork(catalog);
+            } else if (command == 7) {
+                addPerformer(catalog);
+            } else if (command == 8) {
+                addAlbum(catalog);
+            } else if (command == 9) {
+                showPerformersAndAlbums(catalog);
             } else if (command == 0) {
                 std::cout << "До свидания!\n";
                 break;

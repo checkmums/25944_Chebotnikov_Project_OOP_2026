@@ -6,7 +6,7 @@
 class Song : public MusicWork {
 public:
     Song(int id, std::string title, std::string author, int durationSeconds,
-         bool explicitContent);
+         bool explicitContent, int performerId = 0, int albumId = 0);
 
     bool hasExplicitContent() const noexcept;
     std::string getType() const override;

@@ -5,15 +5,19 @@
 
 class MusicWork {
 public:
-    MusicWork(int id, std::string title, std::string author, int durationSeconds);
+    MusicWork(int id, std::string title, std::string author, int durationSeconds,
+              int performerId = 0, int albumId = 0);
     virtual ~MusicWork() = default;
 
     int getId() const noexcept;
     const std::string& getTitle() const noexcept;
     const std::string& getAuthor() const noexcept;
     int getDurationSeconds() const noexcept;
+    int getPerformerId() const noexcept;
+    int getAlbumId() const noexcept;
     std::string getFormattedDuration() const;
     void update(std::string title, std::string author, int durationSeconds);
+    void updateReleaseInfo(int performerId, int albumId);
 
     virtual std::string getType() const = 0;
     virtual std::string getAdditionalInfo() const = 0;
@@ -27,6 +31,8 @@ private:
     std::string title_;
     std::string author_;
     int durationSeconds_;
+    int performerId_;
+    int albumId_;
 };
 
 #endif

@@ -6,7 +6,8 @@
 class InstrumentalWork : public MusicWork {
 public:
     InstrumentalWork(int id, std::string title, std::string author,
-                     int durationSeconds, std::string instrument);
+                     int durationSeconds, std::string instrument,
+                     int performerId = 0, int albumId = 0);
 
     const std::string& getInstrument() const noexcept;
     std::string getType() const override;

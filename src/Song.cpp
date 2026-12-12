@@ -4,8 +4,9 @@
 #include <utility>
 
 Song::Song(int id, std::string title, std::string author, int durationSeconds,
-           bool explicitContent)
-    : MusicWork(id, std::move(title), std::move(author), durationSeconds),
+           bool explicitContent, int performerId, int albumId)
+    : MusicWork(id, std::move(title), std::move(author), durationSeconds,
+                performerId, albumId),
       explicitContent_(explicitContent) {}
 
 bool Song::hasExplicitContent() const noexcept {

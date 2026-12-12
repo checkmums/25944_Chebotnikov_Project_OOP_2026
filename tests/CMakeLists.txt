@@ -9,7 +9,11 @@ FetchContent_Declare(googletest
 )
 FetchContent_MakeAvailable(googletest)
 
-add_executable(glukhar_tests MusicWorkTests.cpp CatalogTests.cpp)
+add_executable(glukhar_tests
+    MusicWorkTests.cpp
+    CatalogTests.cpp
+    DirectoryTests.cpp
+)
 target_link_libraries(glukhar_tests PRIVATE glukhar_core GTest::gtest_main)
 if(MSVC)
     target_compile_options(glukhar_tests PRIVATE /utf-8)
