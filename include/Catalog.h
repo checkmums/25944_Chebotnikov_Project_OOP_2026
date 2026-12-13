@@ -4,6 +4,7 @@
 #include "Album.h"
 #include "MusicWork.h"
 #include "Performer.h"
+#include "Playlist.h"
 #include "SortStrategy.h"
 
 #include <cstddef>
@@ -31,10 +32,20 @@ public:
     const Album* findAlbumById(int id) const noexcept;
     const std::vector<Album>& getAlbums() const noexcept;
 
+    void addPlaylist(Playlist playlist);
+    Playlist* findPlaylistById(int id) noexcept;
+    const Playlist* findPlaylistById(int id) const noexcept;
+    bool addWorkToPlaylist(int playlistId, int workId);
+    bool removeWorkFromPlaylist(int playlistId, int workId);
+    std::vector<const MusicWork*> getPlaylistWorks(int playlistId) const;
+    int getPlaylistDuration(int playlistId) const;
+    const std::vector<Playlist>& getPlaylists() const noexcept;
+
 private:
     std::vector<std::unique_ptr<MusicWork>> works_;
     std::vector<Performer> performers_;
     std::vector<Album> albums_;
+    std::vector<Playlist> playlists_;
 };
 
 #endif

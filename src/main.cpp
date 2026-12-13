@@ -251,6 +251,77 @@ void sortByDuration(Catalog& catalog) {
     std::cout << "Каталог отсортирован по продолжительности.\n";
 }
 
+std::string formatDuration(int totalSeconds) {
+    const int minutes = totalSeconds / 60;
+    const int seconds = totalSeconds % 60;
+    return std::to_string(minutes) + ':' +
+           (seconds < 10 ? "0" : "") + std::to_string(seconds);
+}
+
+void createPlaylist(Catalog& catalog) {
+    const int id = readNumber("ID плейлиста: ");
+    const std::string name = readText("Название плейлиста: ");
+
+    catalog.addPlaylist(Playlist(id, name));
+    std::cout << "Плейлист создан.\n";
+}
+
+void addWorkToPlaylist(Catalog& catalog) {
+    const int playlistId = readNumber("ID плейлиста: ");
+    const int workId = readNumber("ID произведения: ");
+
+    if (catalog.addWorkToPlaylist(playlistId, workId)) {
+        std::cout << "Произведение добавлено в плейлист.\n";
+    } else {
+        std::cout << "Это произведение уже есть в плейлисте.\n";
+    }
+}
+
+void removeWorkFromPlaylist(Catalog& catalog) {
+    const int playlistId = readNumber("ID плейлиста: ");
+    const int workId = readNumber("ID произведения: ");
+
+    if (catalog.removeWorkFromPlaylist(playlistId, workId)) {
+        std::cout << "Произведение удалено из плейлиста.\n";
+    } else {
+        std::cout << "Такого произведения в плейлисте нет.\n";
+    }
+}
+
+void showPlaylist(const Catalog& catalog) {
+    const int playlistId = readNumber("ID плейлиста: ");
+    const Playlist* playlist = catalog.findPlaylistById(playlistId);
+    if (playlist == nullptr) {
+        std::cout << "Плейлист не найден.\n";
+        return;
+    }
+
+    std::cout << "\nПлейлист: " << playlist->getName() << '\n';
+    const auto works = catalog.getPlaylistWorks(playlistId);
+    if (works.empty()) {
+        std::cout << "Плейлист пока пуст.\n";
+    } else {
+        for (const MusicWork* work : works) {
+            printWork(*work, catalog);
+        }
+    }
+    std::cout << "Общая продолжительность: "
+              << formatDuration(catalog.getPlaylistDuration(playlistId)) << '\n';
+}
+
+void showPlaylists(const Catalog& catalog) {
+    std::cout << "\nПлейлисты:\n";
+    if (catalog.getPlaylists().empty()) {
+        std::cout << "Список пуст.\n";
+        return;
+    }
+
+    for (const Playlist& playlist : catalog.getPlaylists()) {
+        std::cout << '[' << playlist.getId() << "] " << playlist.getName()
+                  << " — произведений: " << playlist.size() << '\n';
+    }
+}
+
 void printMenu() {
     std::cout << "\nГЛУХАРЬ — каталог музыкальных произведений\n";
     std::cout << "1. Добавить песню\n";
@@ -266,6 +337,11 @@ void printMenu() {
     std::cout << "11. Найти произведения по исполнителю\n";
     std::cout << "12. Сортировать по названию\n";
     std::cout << "13. Сортировать по продолжительности\n";
+    std::cout << "14. Создать плейлист\n";
+    std::cout << "15. Добавить произведение в плейлист\n";
+    std::cout << "16. Удалить произведение из плейлиста\n";
+    std::cout << "17. Показать плейлист\n";
+    std::cout << "18. Показать список плейлистов\n";
     std::cout << "0. Выход\n";
 }
 
@@ -303,6 +379,16 @@ int main() {
                 sortByTitle(catalog);
             } else if (command == 13) {
                 sortByDuration(catalog);
+            } else if (command == 14) {
+                createPlaylist(catalog);
+            } else if (command == 15) {
+                addWorkToPlaylist(catalog);
+            } else if (command == 16) {
+                removeWorkFromPlaylist(catalog);
+            } else if (command == 17) {
+                showPlaylist(catalog);
+            } else if (command == 18) {
+                showPlaylists(catalog);
             } else if (command == 0) {
                 std::cout << "До свидания!\n";
                 break;

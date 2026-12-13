@@ -38,6 +38,9 @@ bool Catalog::removeById(int id) {
     for (auto position = works_.begin(); position != works_.end(); ++position) {
         if ((*position)->getId() == id) {
             works_.erase(position);
+            for (Playlist& playlist : playlists_) {
+                playlist.removeWorkId(id);
+            }
             return true;
         }
     }
@@ -125,4 +128,76 @@ const Album* Catalog::findAlbumById(int id) const noexcept {
 
 const std::vector<Album>& Catalog::getAlbums() const noexcept {
     return albums_;
+}
+
+void Catalog::addPlaylist(Playlist playlist) {
+    if (findPlaylistById(playlist.getId()) != nullptr) {
+        throw std::invalid_argument("Плейлист с таким ID уже существует");
+    }
+    playlists_.push_back(std::move(playlist));
+}
+
+Playlist* Catalog::findPlaylistById(int id) noexcept {
+    for (Playlist& playlist : playlists_) {
+        if (playlist.getId() == id) {
+            return &playlist;
+        }
+    }
+    return nullptr;
+}
+
+const Playlist* Catalog::findPlaylistById(int id) const noexcept {
+    for (const Playlist& playlist : playlists_) {
+        if (playlist.getId() == id) {
+            return &playlist;
+        }
+    }
+    return nullptr;
+}
+
+bool Catalog::addWorkToPlaylist(int playlistId, int workId) {
+    Playlist* playlist = findPlaylistById(playlistId);
+    if (playlist == nullptr) {
+        throw std::invalid_argument("Плейлист не найден");
+    }
+    if (findById(workId) == nullptr) {
+        throw std::invalid_argument("Произведение не найдено");
+    }
+    return playlist->addWorkId(workId);
+}
+
+bool Catalog::removeWorkFromPlaylist(int playlistId, int workId) {
+    Playlist* playlist = findPlaylistById(playlistId);
+    if (playlist == nullptr) {
+        throw std::invalid_argument("Плейлист не найден");
+    }
+    return playlist->removeWorkId(workId);
+}
+
+std::vector<const MusicWork*> Catalog::getPlaylistWorks(int playlistId) const {
+    const Playlist* playlist = findPlaylistById(playlistId);
+    if (playlist == nullptr) {
+        throw std::invalid_argument("Плейлист не найден");
+    }
+
+    std::vector<const MusicWork*> result;
+    for (const int workId : playlist->getWorkIds()) {
+        const MusicWork* work = findById(workId);
+        if (work != nullptr) {
+            result.push_back(work);
+        }
+    }
+    return result;
+}
+
+int Catalog::getPlaylistDuration(int playlistId) const {
+    int totalSeconds = 0;
+    for (const MusicWork* work : getPlaylistWorks(playlistId)) {
+        totalSeconds += work->getDurationSeconds();
+    }
+    return totalSeconds;
+}
+
+const std::vector<Playlist>& Catalog::getPlaylists() const noexcept {
+    return playlists_;
 }

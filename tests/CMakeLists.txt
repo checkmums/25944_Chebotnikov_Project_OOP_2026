@@ -14,6 +14,7 @@ add_executable(glukhar_tests
     CatalogTests.cpp
     DirectoryTests.cpp
     SearchAndSortTests.cpp
+    PlaylistTests.cpp
 )
 target_link_libraries(glukhar_tests PRIVATE glukhar_core GTest::gtest_main)
 if(MSVC)
