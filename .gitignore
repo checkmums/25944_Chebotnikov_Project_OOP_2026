@@ -5,3 +5,4 @@
 .DS_Store
 *.profraw
 *.profdata
+/glukhar_data.txt

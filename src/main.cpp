@@ -1,4 +1,6 @@
 #include "Catalog.h"
+#include "DataStorage.h"
+#include "DemoData.h"
 #include "InstrumentalWork.h"
 #include "Song.h"
 
@@ -9,6 +11,8 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+
+const std::string DATA_FILE = "glukhar_data.txt";
 
 // Читает целое число и не завершает программу при ошибочном вводе.
 int readNumber(const std::string& message) {
@@ -322,6 +326,41 @@ void showPlaylists(const Catalog& catalog) {
     }
 }
 
+void saveData(const Catalog& catalog) {
+    DataStorage::save(catalog, DATA_FILE);
+    std::cout << "Данные сохранены в файл " << DATA_FILE << ".\n";
+}
+
+void loadData(Catalog& catalog) {
+    if (DataStorage::load(catalog, DATA_FILE)) {
+        std::cout << "Данные загружены из файла " << DATA_FILE << ".\n";
+    } else {
+        std::cout << "Файл данных пока не создан.\n";
+    }
+}
+
+void showHelp() {
+    std::cout << "\nHELP\n"
+              << "1-2: Add a song or an instrumental work.\n"
+              << "3-6: View, find, edit, or delete a work.\n"
+              << "7-9: Manage performers and albums.\n"
+              << "10-13: Search and sort the catalog.\n"
+              << "14-18: Create and manage playlists.\n"
+              << "19-20: Save or load all data.\n"
+              << "Use album ID 0 when a work has no album.\n"
+              << "All IDs must be positive and unique.\n";
+}
+
+void showCredits() {
+    std::cout << "\nABOUT / CREDITS\n"
+              << "Glukhar Music Catalog\n"
+              << "Object-Oriented Programming course project\n"
+              << "Developer: Dmitry Chebotnikov\n"
+              << "Group: 25944\n"
+              << "Language: C++17\n"
+              << "Testing framework: GoogleTest\n";
+}
+
 void printMenu() {
     std::cout << "\nГЛУХАРЬ — каталог музыкальных произведений\n";
     std::cout << "1. Добавить песню\n";
@@ -342,11 +381,26 @@ void printMenu() {
     std::cout << "16. Удалить произведение из плейлиста\n";
     std::cout << "17. Показать плейлист\n";
     std::cout << "18. Показать список плейлистов\n";
+    std::cout << "19. Сохранить данные\n";
+    std::cout << "20. Загрузить данные\n";
+    std::cout << "21. Help (English)\n";
+    std::cout << "22. About / Credits (English)\n";
     std::cout << "0. Выход\n";
 }
 
 int main() {
     Catalog catalog;
+
+    try {
+        if (DataStorage::load(catalog, DATA_FILE)) {
+            std::cout << "Сохранённые данные загружены.\n";
+        } else {
+            fillWithDemoData(catalog);
+            std::cout << "Загружен стартовый музыкальный каталог.\n";
+        }
+    } catch (const std::exception& error) {
+        std::cout << "Не удалось загрузить данные: " << error.what() << '\n';
+    }
 
     while (true) {
         printMenu();
@@ -389,7 +443,16 @@ int main() {
                 showPlaylist(catalog);
             } else if (command == 18) {
                 showPlaylists(catalog);
+            } else if (command == 19) {
+                saveData(catalog);
+            } else if (command == 20) {
+                loadData(catalog);
+            } else if (command == 21) {
+                showHelp();
+            } else if (command == 22) {
+                showCredits();
             } else if (command == 0) {
+                saveData(catalog);
                 std::cout << "До свидания!\n";
                 break;
             } else {
